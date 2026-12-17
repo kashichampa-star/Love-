@@ -1,0 +1,6 @@
+{
+  "name": "Customer Khata",
+  "description": "Customer balance and credit ledger khata app (কাস্টমার বাকি ও জমা হিসাব সংরক্ষণ অ্যাপ) for tracking dues, payments, and account balances.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
