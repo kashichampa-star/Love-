@@ -47,6 +47,7 @@ import com.example.ui.components.AddCustomerDialog
 import com.example.ui.components.AddTransactionDialog
 import com.example.ui.components.BackupRestoreDialog
 import com.example.ui.components.ConfirmDeleteDialog
+import com.example.ui.components.ScannerDialog
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -64,6 +65,7 @@ fun KhataMainScreen(
     var showAddTxDialog by remember { mutableStateOf(false) }
     var addTxType by remember { mutableStateOf("due") }
     var showBackupDialog by remember { mutableStateOf(false) }
+    var showScannerDialog by remember { mutableStateOf(false) }
 
     var customerToDelete by remember { mutableStateOf<CustomerWithTransactions?>(null) }
     var txToDeleteId by remember { mutableStateOf<Long?>(null) }
@@ -115,6 +117,7 @@ fun KhataMainScreen(
                             onFilterChanged = viewModel::onFilterChanged,
                             onSelectCustomer = { id -> viewModel.selectCustomer(id) },
                             onOpenAddCustomer = { showAddCustomerDialog = true },
+                            onOpenScanner = { showScannerDialog = true },
                             onOpenBackupDialog = { showBackupDialog = true },
                             onLoadSampleData = loadSampleDataAction
                         )
@@ -185,6 +188,7 @@ fun KhataMainScreen(
                         onFilterChanged = viewModel::onFilterChanged,
                         onSelectCustomer = { id -> viewModel.selectCustomer(id) },
                         onOpenAddCustomer = { showAddCustomerDialog = true },
+                        onOpenScanner = { showScannerDialog = true },
                         onOpenBackupDialog = { showBackupDialog = true },
                         onLoadSampleData = loadSampleDataAction
                     )
@@ -201,6 +205,26 @@ fun KhataMainScreen(
                 viewModel.addCustomer(name, phone, address, openingDue)
                 showAddCustomerDialog = false
             }
+        )
+    }
+
+    // Scanner Dialog
+    if (showScannerDialog) {
+        ScannerDialog(
+            onScanSuccess = { scannedText, inferredAmount ->
+                showScannerDialog = false
+                Toast.makeText(context, "স্ক্যান সফল: $scannedText", Toast.LENGTH_LONG).show()
+                // If a customer is selected, we can prompt or add transaction, or if none, search/add
+                val selected = uiState.selectedCustomer
+                if (selected != null && inferredAmount != null && inferredAmount > 0.0) {
+                    val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+                    viewModel.addTransaction(selected.customer.id, "due", inferredAmount, "স্ক্যান বিল: $scannedText", today)
+                } else if (uiState.customers.isNotEmpty()) {
+                    // Select first customer or search
+                    viewModel.onSearchQueryChanged(scannedText.take(10))
+                }
+            },
+            onDismiss = { showScannerDialog = false }
         )
     }
 

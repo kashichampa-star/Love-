@@ -19,17 +19,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.CloudSync
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -67,6 +67,7 @@ fun CustomerListScreen(
     onFilterChanged: (FilterType) -> Unit,
     onSelectCustomer: (Long) -> Unit,
     onOpenAddCustomer: () -> Unit,
+    onOpenScanner: () -> Unit,
     onOpenBackupDialog: () -> Unit,
     onLoadSampleData: () -> Unit,
     modifier: Modifier = Modifier
@@ -78,20 +79,30 @@ fun CustomerListScreen(
                 title = {
                     Column {
                         Text(
-                            text = "Customer Balance Khata",
+                            text = "Kashi Das - Customer Khata",
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 18.sp
                             )
                         )
                         Text(
-                            text = "কাস্টমার বাকি ও জমা হিসাব খাতা",
+                            text = "কাশি দাস কাস্টমার বাকি ও জমা হিসাব খাতা",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 },
                 actions = {
+                    IconButton(
+                        onClick = onOpenScanner,
+                        modifier = Modifier.testTag("btn_top_scanner")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.QrCodeScanner,
+                            contentDescription = "QR / Bill Scanner",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
                     IconButton(
                         onClick = onOpenBackupDialog,
                         modifier = Modifier.testTag("btn_top_backup")
@@ -107,13 +118,47 @@ fun CustomerListScreen(
                 )
             )
         },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onOpenAddCustomer,
-                icon = { Icon(Icons.Default.PersonAdd, contentDescription = null) },
-                text = { Text("+ কাস্টমার যোগ", fontWeight = FontWeight.Bold) },
-                modifier = Modifier.testTag("fab_add_customer")
-            )
+        bottomBar = {
+            BottomAppBar(
+                containerColor = MaterialTheme.colorScheme.surface,
+                tonalElevation = 8.dp
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Button(
+                        onClick = onOpenScanner,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("btn_bottom_scanner")
+                    ) {
+                        Icon(Icons.Default.QrCodeScanner, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("📷 স্ক্যানার (Scanner)", fontWeight = FontWeight.Bold)
+                    }
+
+                    Button(
+                        onClick = onOpenAddCustomer,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("btn_bottom_add_customer")
+                    ) {
+                        Icon(Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("+ কাস্টমার", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
         }
     ) { innerPadding ->
         LazyColumn(
